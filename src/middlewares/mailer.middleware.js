@@ -73,8 +73,9 @@ const deliveryAddressHtml = (address) => {
     address.landmark && `Landmark: ${address.landmark}`,
   ].filter(Boolean);
   if (lines.length === 0) return "-";
+  // Same words as the website's map link (Elysian-Client MapLink.tsx).
   const mapLink = address.mapUrl
-    ? `<br><a href="${escapeHtml(address.mapUrl)}" style="color: #ff4d88; font-weight: 600;">📍 View your pin on Google Maps</a>`
+    ? `<br><a href="${escapeHtml(address.mapUrl)}" style="color: #ff4d88; font-weight: 600;">📍 View on Google Maps</a>`
     : "";
   return lines.map(escapeHtml).join("<br>") + mapLink;
 };
