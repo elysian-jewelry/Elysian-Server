@@ -2,6 +2,7 @@
 
 import mongoose from "mongoose";
 import { PAYMENT_METHODS } from "../config/payment.js";
+import { ORDER_STATUSES, ORDER_STATUS_VALUES } from "../config/orderStatus.js";
 
 const orderSchema = new mongoose.Schema(
   {
@@ -116,10 +117,22 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       default: null,
     },
+    // config/orderStatus.js. Set to Completed or Cancelled from the admin
+    // Orders page; cancelling also returns the order's items to stock.
     status: {
       type: String,
-      enum: ["Pending", "Shipped", "Delivered", "Cancelled"],
-      default: "Pending",
+      enum: ORDER_STATUS_VALUES,
+      default: ORDER_STATUSES.PENDING,
+    },
+    // Who last changed the status and when, for the admin's record. Empty
+    // while the order is still in the status it was placed with.
+    status_updated_at: {
+      type: Date,
+      default: null,
+    },
+    status_updated_by: {
+      type: String,
+      default: null,
     },
   },
   {

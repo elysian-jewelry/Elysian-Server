@@ -39,6 +39,11 @@ import { getVisitStats, getVisitors } from "../controllers/visit.controller.js";
 import { validate } from "../middlewares/validation.middleware.js";
 import { updateUserBirthdaySchema } from "../validation/admin.validation.js";
 import { saleSchema, productSalePricesSchema } from "../validation/sale.validation.js";
+import { listOrders, updateOrderStatus } from "../controllers/adminOrder.controller.js";
+import {
+  listOrdersQuerySchema,
+  updateOrderStatusSchema,
+} from "../validation/adminOrder.validation.js";
 import {
   listSales,
   createSale,
@@ -115,6 +120,10 @@ router.delete("/products/variants", deleteVariant);
 router.put("/products/sort-order", updateProductSortOrder);
 
 router.get("/orders/users", getAllOrdersFull);
+
+// ─── Orders page (newest first, searchable; Pending → Completed / Cancelled) ───
+router.get("/orders", validate(listOrdersQuerySchema, "query"), listOrders);
+router.put("/orders/:id/status", validate(updateOrderStatusSchema), updateOrderStatus);
 
 router.post(
   "/products",

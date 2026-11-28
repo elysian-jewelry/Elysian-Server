@@ -17,6 +17,7 @@ import { formatOrderAddress } from "../utils/address.js";
 import { orderOptionsText } from "../utils/orderOptions.js";
 import { STORE_TIMEZONE } from "../services/birthdayPromo.service.js";
 import { PAYMENT_METHODS, paymentMethodLabel } from "../config/payment.js";
+import { ORDER_STATUSES } from "../config/orderStatus.js";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 dotenv.config();
@@ -755,7 +756,8 @@ export const getUserOrders = async (req, res, next) => {
       return {
         order_id: order._id,
         order_date: order.order_date,
-        status: order.status,
+        // Shown on the customer's profile; set from the admin Orders page.
+        status: order.status || ORDER_STATUSES.PENDING,
         shipping_address: {
           address: order.address, // the street line
           building_no: order.building_no ?? null,
