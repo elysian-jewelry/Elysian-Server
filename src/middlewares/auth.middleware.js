@@ -7,6 +7,7 @@ const publicPaths = [
   "/auth/login",
   "/auth/verify-code-login",
   "/products",
+  "/share/product",
   "/images",
   "/track-visit",
 ];

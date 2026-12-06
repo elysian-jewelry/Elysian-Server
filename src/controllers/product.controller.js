@@ -200,3 +200,71 @@ export const getProductById = async (req, res, next) => {
     return next(error);
   }
 };
+
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>\"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '\"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
+
+export const shareProduct = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).send("Product not found");
+    }
+
+    const product = await Product.findById(id).populate({
+      path: "images",
+      select: "image_url is_primary sort_order",
+      options: { sort: { sort_order: 1 } },
+    });
+
+    if (!product) {
+      return res.status(404).send("Product not found");
+    }
+
+    const storefrontUrl = `https://elysian-jewelry.com/item/${encodeURIComponent(id)}`;
+    const shareUrl = `https://elysian-api.oa.r.appspot.com/share/product/${encodeURIComponent(id)}`;
+    const primaryImage = product.images?.find((image) => image.is_primary) ?? product.images?.[0];
+    const imageUrl = primaryImage?.image_url
+      ? new URL(primaryImage.image_url, "https://elysian-jewelry.com").href
+      : "";
+    const title = `${product.name} | Elysian Jewelry`;
+    const description = product.description || `Discover ${product.name} at Elysian Jewelry.`;
+    const userAgent = req.get("user-agent") || "";
+    const isPreviewCrawler = /whatsapp|facebookexternalhit|facebot|twitterbot|linkedinbot|slackbot|telegrambot|discordbot|googlebot|pinterest|skypeuripreview/i.test(userAgent);
+
+    if (!isPreviewCrawler) {
+      return res.redirect(302, storefrontUrl);
+    }
+
+    res.set("Cache-Control", "public, max-age=300");
+    return res.type("html").send(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta property="og:type" content="product">
+  <meta property="og:title" content="${escapeHtml(title)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:url" content="${escapeHtml(shareUrl)}">
+  ${imageUrl ? `<meta property="og:image" content="${escapeHtml(imageUrl)}"><meta property="og:image:alt" content="${escapeHtml(product.name)}">` : ""}
+  <meta name="twitter:card" content="${imageUrl ? "summary_large_image" : "summary"}">
+  <meta name="twitter:title" content="${escapeHtml(title)}">
+  <meta name="twitter:description" content="${escapeHtml(description)}">
+  ${imageUrl ? `<meta name="twitter:image" content="${escapeHtml(imageUrl)}">` : ""}
+  <title>${escapeHtml(title)}</title>
+</head>
+<body><a href="${escapeHtml(storefrontUrl)}">${escapeHtml(title)}</a></body>
+</html>`);
+  } catch (error) {
+    console.error("Error creating product share preview:", error);
+    return next(error);
+  }
+};
