@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Product from "../models/product.js";
 import HomeSection from "../models/homeSection.js";
 import ProductCategory from "../models/productCategory.js";
@@ -163,5 +164,39 @@ export const getAllProducts = async (req, res, next) => {
   } catch (error) {
     console.error("Error fetching products:", error);
     next(error);
+  }
+};
+
+export const getProductById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const populateImages = {
+      path: "images",
+      select: "image_url is_primary sort_order",
+      options: { sort: { sort_order: 1 } },
+    };
+    const populateVariants = {
+      path: "product_variants",
+      select: VARIANT_SELECT,
+    };
+
+    const product = await Product.findById(id)
+      .populate(populateImages)
+      .populate(populateVariants);
+
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const [formatted] = formatProductResponse([product], await getActiveSale());
+    return res.status(200).json(formatted);
+  } catch (error) {
+    console.error("Error fetching product:", error);
+    return next(error);
   }
 };

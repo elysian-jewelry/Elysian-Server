@@ -1,6 +1,6 @@
 import express from "express";
 import { wrapRouter } from "../utils/asyncRouter.js";
-import { getAllProducts, getProductsByType, getFeaturedProducts, getNewArrivalProducts, getCategories } from "../controllers/product.controller.js";
+import { getAllProducts, getProductById, getProductsByType, getFeaturedProducts, getNewArrivalProducts, getCategories } from "../controllers/product.controller.js";
 import { getCurrentSale } from "../controllers/sale.controller.js";
 
 const router = wrapRouter(
@@ -20,5 +20,8 @@ router.get("/products/new-arrivals", getNewArrivalProducts);
 // The storewide sale running now (or null), for the site banner. Public
 // because it sits under /products (auth.middleware.js).
 router.get("/products/sale", getCurrentSale);
+
+// Public single-product lookup used by shareable storefront links.
+router.get("/products/:id", getProductById);
 
 export default router;
