@@ -231,7 +231,7 @@ export const shareProduct = async (req, res, next) => {
     }
 
     const storefrontUrl = `https://elysian-jewelry.com/item/${encodeURIComponent(id)}`;
-    const shareUrl = `https://elysian-api.oa.r.appspot.com/share/product/${encodeURIComponent(id)}`;
+    const shareUrl = `https://elysian-jewelry.com/share/product/${encodeURIComponent(id)}`;
     const primaryImage = product.images?.find((image) => image.is_primary) ?? product.images?.[0];
     const imageUrl = primaryImage?.image_url
       ? new URL(primaryImage.image_url, "https://elysian-jewelry.com").href
